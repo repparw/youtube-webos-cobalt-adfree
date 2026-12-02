@@ -72,6 +72,10 @@ test -f "$app_dir/content/app/cobalt/lib/libcobalt.so" -o \
 
 for proc in /proc/[0-9]*/cmdline; do
   test -r "$proc" || continue
+  # The remote shell receives app_id as an argument, so exclude it from the scan.
+  pid=${proc#/proc/}
+  pid=${pid%/cmdline}
+  test "$pid" != "$$" || continue
   cmd=$(tr '\000' ' ' < "$proc" 2>/dev/null || true)
   case "$cmd" in
     *"/$app_id/"*|*" $app_id "*|*"appId=$app_id"*)
